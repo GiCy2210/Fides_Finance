@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Fides Finance",
+    "slug": "fides-finance",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#0061a5"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.giovane.fidesfinance"
+    },
+    "android": {
+      "package": "com.giovane.fidesfinance",
+      "adaptiveIcon": {
+        "backgroundColor": "#0061a5"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
