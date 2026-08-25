@@ -1,47 +1,89 @@
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useNavigation, useNavigationState } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import React from 'react';
+import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { useTheme } from '../contexts/ThemeContext';
+import { spacing } from '../theme/spacing';
+import { fontFamilies, fontSize } from '../theme/typography';
 
-import { useAppTheme } from "../contexts/ThemeContext";
-import { spacing, fontSize } from "../theme/spacing";
-import { fontFamilies } from "../theme/typography";
-import { AppStackParamList, MAIN_TABS } from "../navigation/types";
-
-export function BottomTabBar() {
-  const { theme } = useAppTheme();
-  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
-  const activeRoute = useNavigationState((state) => state?.routes[state.index]?.name);
+export const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation }) => {
+  const { theme } = useTheme();
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.border }]}>
-      {MAIN_TABS.map((tab) => {
-        const isActive = activeRoute === tab.name;
+      {state.routes.map((route, index) => {
+        const { options } = descriptors[route.key];
+        const label = options.tabBarLabel !== undefined
+            ? options.tabBarLabel
+            : options.title !== undefined
+            ? options.title
+            : route.name;
+
+        const isFocused = state.index === index;
+
+        const onPress = () => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+
+          if (!isFocused && !event.defaultPrevented) {
+            navigation.navigate(route.name);
+          }
+        };
+
         return (
-          <Pressable
-            key={tab.name}
-            style={styles.tab}
-            onPress={() => navigation.navigate(tab.name as never)}
+          <TouchableOpacity
+            key={index}
+            accessibilityRole="button"
+            accessibilityState={isFocused ? { selected: true } : {}}
+            accessibilityLabel={options.tabBarAccessibilityLabel}
+            onPress={onPress}
+            style={styles.tabButton}
           >
-            <Text style={styles.icon}>{tab.icon}</Text>
-            <Text style={[styles.label, { color: isActive ? theme.colors.primary : theme.colors.textMuted }]}>
-              {tab.label.toUpperCase()}
+            {/* Se você usar ícones (ex: Feather, Ionicons), a cor abaixo deve ir para o ícone */}
+            <Text 
+              style={[
+                styles.label, 
+                { 
+                  color: isFocused ? theme.colors.primaryLight : theme.colors.textMuted,
+                  fontFamily: isFocused ? fontFamilies.labelBold : fontFamilies.label
+                }
+              ]}
+            >
+              {label as string}
             </Text>
-          </Pressable>
+            
+            {/* Pequeno indicador visual (pontinho azul) de página ativa, clássico em design bancário */}
+            {isFocused && <View style={[styles.indicator, { backgroundColor: theme.colors.primaryLight }]} />}
+          </TouchableOpacity>
         );
       })}
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: "row",
+    flexDirection: 'row',
     borderTopWidth: 1,
+    paddingBottom: spacing.lg, // Respiro extra para quem usa iPhone sem botão home
     paddingTop: spacing.sm,
-    paddingBottom: spacing.sm,
   },
-  tab: { flex: 1, alignItems: "center", justifyContent: "center" },
-  icon: { fontSize: fontSize.md },
-  label: { fontFamily: fontFamilies.labelBold, fontSize: 9, letterSpacing: 0.7, marginTop: 2 },
+  tabButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.sm,
+  },
+  label: {
+    fontSize: fontSize.xs,
+    marginTop: 4,
+  },
+  indicator: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    marginTop: 4,
+  }
 });

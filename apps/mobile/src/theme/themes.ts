@@ -4,17 +4,20 @@ import { AppTheme } from "./types";
 export const lightTheme: AppTheme = {
   mode: "light",
   colors: {
-    background: palette.surface,
+    background: palette.surfaceBright,
     surface: palette.surfaceContainerLowest,
     surfaceAlt: palette.surfaceContainerLow,
+    
     primary: palette.primary,
     primaryLight: palette.primaryContainer,
+    
     text: palette.onSurface,
     textMuted: palette.onSurfaceVariant,
+    
     border: palette.outlineVariant,
-    // Item da spec: azul primário para tendência de alta (receita),
-    // vermelho funcional reservado para dados em queda (despesa).
-    success: palette.primary,
+    
+    // Regra da spec: Azul digital para sucesso/alta, vermelho funcional para erro/queda
+    success: palette.primaryContainer,
     danger: palette.error,
   },
 };
@@ -22,15 +25,19 @@ export const lightTheme: AppTheme = {
 export const darkTheme: AppTheme = {
   mode: "dark",
   colors: {
-    background: "#141414",
+    background: "#1a1c1c", // Fundo super escuro para um ar elegante
     surface: palette.inverseSurface,
-    surfaceAlt: "#3a3a3a",
+    surfaceAlt: palette.onSurfaceVariant,
+    
     primary: palette.inversePrimary,
-    primaryLight: palette.primaryContainer,
+    primaryLight: palette.onPrimaryContainer,
+    
     text: palette.inverseOnSurface,
-    textMuted: "#c6c6c6",
-    border: "#4a4a4a",
+    textMuted: palette.outlineVariant,
+    
+    border: palette.outline,
+    
     success: palette.inversePrimary,
-    danger: "#ffb4ab",
+    danger: palette.errorContainer,
   },
 };

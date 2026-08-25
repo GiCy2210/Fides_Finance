@@ -1,56 +1,62 @@
-import React from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
+import React from 'react';
+import { TouchableOpacity, Text, StyleSheet, TouchableOpacityProps } from 'react-native';
+import { useTheme } from '../contexts/ThemeContext';
+import { spacing, radius } from '../theme/spacing';
+import { fontFamilies, fontSize } from '../theme/typography';
 
-import { useAppTheme } from "../contexts/ThemeContext";
-import { radius, spacing, fontSize } from "../theme/spacing";
-import { fontFamilies } from "../theme/typography";
-
-interface Props {
+interface AppButtonProps extends TouchableOpacityProps {
   title: string;
-  onPress: () => void;
-  variant?: "primary" | "secondary" | "ghost";
-  loading?: boolean;
-  disabled?: boolean;
+  variant?: 'primary' | 'secondary' | 'digital';
 }
 
-export function AppButton({ title, onPress, variant = "primary", loading, disabled }: Props) {
-  const { theme, mode } = useAppTheme();
-  const isDisabled = disabled || loading;
+export const AppButton: React.FC<AppButtonProps> = ({ title, variant = 'primary', style, ...rest }) => {
+  const { theme } = useTheme();
 
-  const backgroundColor = variant === "primary" ? theme.colors.primary : "transparent";
-  const textColor = variant === "primary" ? (mode === "dark" ? theme.colors.text : "#FFFFFF") : theme.colors.primary;
+  // Fundo dinâmico baseado na variante
+  const getBackgroundColor = () => {
+    if (variant === 'primary') return theme.colors.text; // Botão de autoridade (preto no light, branco no dark)
+    if (variant === 'digital') return theme.colors.primaryLight; // Azul digital
+    return 'transparent'; // Secundário
+  };
+
+  // Cor do texto
+  const getTextColor = () => {
+    if (variant === 'primary') return theme.colors.background;
+    if (variant === 'digital') return '#ffffff';
+    return theme.colors.text;
+  };
 
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={isDisabled}
-      style={({ pressed }) => [
-        styles.base,
-        { backgroundColor, opacity: isDisabled ? 0.5 : pressed ? 0.85 : 1 },
-        variant === "secondary" && { borderWidth: 1, borderColor: theme.colors.border },
+    <TouchableOpacity
+      style={[
+        styles.button,
+        { 
+          backgroundColor: getBackgroundColor(),
+          borderRadius: radius.md,
+          borderColor: variant === 'secondary' ? theme.colors.border : 'transparent',
+          borderWidth: variant === 'secondary' ? 1 : 0,
+        },
+        style,
       ]}
+      {...rest}
     >
-      {loading ? (
-        <ActivityIndicator color={textColor} />
-      ) : (
-        <Text style={[styles.text, { color: variant === "ghost" ? theme.colors.textMuted : textColor }]}>
-          {title.toUpperCase()}
-        </Text>
-      )}
-    </Pressable>
+      <Text style={[styles.text, { color: getTextColor() }]}>
+        {title}
+      </Text>
+    </TouchableOpacity>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  base: {
+  button: {
     paddingVertical: spacing.md,
-    borderRadius: radius.md,
-    alignItems: "center",
-    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   text: {
     fontFamily: fontFamilies.label,
-    fontSize: fontSize.sm,
-    letterSpacing: 0.6,
+    fontSize: fontSize.md,
+    letterSpacing: 0.5,
   },
 });

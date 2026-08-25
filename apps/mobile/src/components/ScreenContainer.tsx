@@ -1,31 +1,27 @@
-import React from "react";
-import { StyleSheet, View, ViewStyle } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import React from 'react';
+import { SafeAreaView, StyleSheet, View, ViewProps } from 'react-native';
+import { useTheme } from '../contexts/ThemeContext';
+import { spacing } from '../theme/spacing';
 
-import { useAppTheme } from "../contexts/ThemeContext";
-import { spacing } from "../theme/spacing";
-import { BottomTabBar } from "./BottomTabBar";
-
-interface Props {
-  children: React.ReactNode;
-  style?: ViewStyle;
-  padded?: boolean;
-  tabBar?: boolean;
-}
-
-export function ScreenContainer({ children, style, padded = true, tabBar = false }: Props) {
-  const { theme } = useAppTheme();
+export const ScreenContainer: React.FC<ViewProps> = ({ children, style, ...rest }) => {
+  const { theme } = useTheme();
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]} edges={["top", "left", "right"]}>
-      <View style={[styles.flex, padded && styles.padded, style]}>{children}</View>
-      {tabBar ? <BottomTabBar /> : null}
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+      <View style={[styles.container, style]} {...rest}>
+        {children}
+      </View>
     </SafeAreaView>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1 },
-  flex: { flex: 1 },
-  padded: { paddingHorizontal: spacing.lg },
+  safeArea: {
+    flex: 1,
+  },
+  container: {
+    flex: 1,
+    paddingHorizontal: spacing.lg, // O "gutter" da sua spec
+    paddingTop: spacing.lg,
+  },
 });

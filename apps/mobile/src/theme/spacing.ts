@@ -14,12 +14,3 @@ export const radius = {
   xl: 12,  // rounded-xl — modais, sheets
   pill: 9999,
 };
-
-export const fontSize = {
-  xs: 12,
-  sm: 14,
-  md: 16,
-  lg: 20,
-  xl: 28,
-  xxl: 36,
-};

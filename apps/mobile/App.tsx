@@ -1,47 +1,48 @@
-import React, { useCallback } from "react";
-import { StatusBar } from "expo-status-bar";
-import { View } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
-import * as SplashScreen from "expo-splash-screen";
-import { useFonts, NotoSerif_400Regular, NotoSerif_700Bold } from "@expo-google-fonts/noto-serif";
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from "@expo-google-fonts/inter";
+import React, { useCallback } from 'react';
+import { View, StyleSheet } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
+import { NotoSerif_400Regular, NotoSerif_700Bold } from '@expo-google-fonts/noto-serif';
 
-import { ThemeProvider } from "./src/contexts/ThemeContext";
-import { AuthProvider } from "./src/contexts/AuthContext";
-import { RootNavigator } from "./src/navigation/RootNavigator";
+import { ThemeProvider } from './src/contexts/ThemeContext';
+import { RootNavigator } from './src/navigation/RootNavigator';
 
-SplashScreen.preventAutoHideAsync().catch(() => {});
+// Impede que a tela de splash suma antes das fontes carregarem
+SplashScreen.preventAutoHideAsync();
 
 export default function App() {
-  const [fontsLoaded] = useFonts({
-    NotoSerif_400Regular,
-    NotoSerif_700Bold,
+  const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
+    NotoSerif_400Regular,
+    NotoSerif_700Bold,
   });
 
-  const onLayout = useCallback(async () => {
-    if (fontsLoaded) {
+  const onLayoutRootView = useCallback(async () => {
+    if (fontsLoaded || fontError) {
       await SplashScreen.hideAsync();
     }
-  }, [fontsLoaded]);
+  }, [fontsLoaded, fontError]);
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded && !fontError) {
     return null;
   }
 
   return (
-    <View style={{ flex: 1 }} onLayout={onLayout}>
-      <SafeAreaProvider>
-        <ThemeProvider>
-          <AuthProvider>
-            <StatusBar style="auto" />
-            <RootNavigator />
-          </AuthProvider>
-        </ThemeProvider>
-      </SafeAreaProvider>
-    </View>
+    <ThemeProvider>
+      <View style={styles.container} onLayout={onLayoutRootView}>
+        <RootNavigator />
+      </View>
+    </ThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+});
